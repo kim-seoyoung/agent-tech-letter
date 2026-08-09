@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "issue_id": "issue-2026-08-09",
+  "issue_date": "2026-08-09T00:00:00Z",
+  "body_md": "# AI Agent Weekly — 2026-08-09\n\n이번 주는 프런티어 모델의 배포 조건과 학습 인프라가 함께 흔들린 주였어요. OpenAI는 8월 1일 수학 리포트 안에 다음 세대 모델 Astra를 처음 등장시켰어요. 며칠 뒤에는 사이버 능력을 이유로 공개 시점을 늦추기로 했어요. Microsoft Research는 에이전트 학습을 실제 배포 하네스 위에서 굴리는 오픈 프레임워크 Orchard를 열었어요. Anthropic은 Fable 5의 생물학 세이프가드를 다시 조정한 결과를 자세히 발표했어요. 프런티어·인프라·안전 게이트, 세 자리에서 각기 다른 결정이 한 주에 겹쳤어요.\n\n### 1. OpenAI Astra: 수학 리포트에 끼워 발표된 다음 세대 모델과 사이버 능력 유예\n\nOpenAI가 8월 1일 \"Ten advances in mathematics and theoretical computer science\"라는 블로그 글을 냈어요. 글 자체는 수학·이론 전산학의 열 개 미해결 문제를 정리한 리포트예요. 그런데 3번째 문단에 \"Astra\"라는 이름이 등장해요. Astra는 OpenAI가 개발 중인 다음 세대 모델의 이름이라고 밝혔어요. 열 개 문제 모두 Astra의 내부 버전이 해결했거나 실질적 진전을 냈어요. 대상 분야는 고차원 기하학·코딩 이론·산술 회로 복잡도·군론·작용소 대수·양자 복잡도·격자 암호·극단 조합론이에요. 이 중 하나는 non-sofic group의 존재 증명으로 군론의 오랜 미해결 문제 하나를 정리했어요. 열 개 문제 전체를 푸는 데 든 컴퓨트 비용은 약 2,000달러예요.\n\n발표 결과물의 얼개가 특이해요. 모델이 낸 논증을 그대로 두지 않고, 같은 모델과 사람이 함께 논문 원고와 Lean 4 인증서로 옮겼어요. Forbes와 Gizmodo는 이 발표 방식을 두고 \"OpenAI가 다음 세대 모델을 수학 블로그 글의 세 번째 문단에 끼워 넣었다\"라고 보도했어요. Astra의 동작 얼개에 대해 회사는 \"여러 에이전트가 몇 시간에서 며칠까지 함께 붙어 계획을 세우고 실험을 돌리고 검토하고 다시 밀어붙인다\"라고 설명했어요.\n\n정책 라인도 같은 주에 붙었어요. 8월 6일 Sam Altman은 워싱턴에서 Astra를 상원의원과 행정부 고위 관료에게 시연했어요. Raphael Warnock·Bernie Moreno 상원의원과 만났어요. 이어 Mark Warner 상원의원, Scott Bessent 재무장관, Howard Lutnick 상무장관과도 세션을 가졌어요. 다음 날인 8월 7일 Axios는 OpenAI가 Astra의 공개 시점을 늦추기로 했다고 단독 보도했어요(<https://www.axios.com/2026/08/07/openai-astra-model-delay-cybersecurity-risks>). 이유는 사이버 보안 능력이에요. 회사는 Astra가 \"critical\" 수준의 사이버 능력을 가졌을 가능성을 \"cannot rule out\"이라고 밝혔어요. 그에 따라 안전 시험 범위를 확대하고, 강화된 보안 요건을 충족하지 못하는 내부 활동을 일시 중단하기로 했어요. Altman은 Astra가 \"지금 내보내기엔 너무 강하다\"라고 표현했어요.\n\n선행 흐름과 견주면 위치가 잡혀요. 지난주 다룬 Anthropic의 오픈-웨이트 정책 문서가 \"충분히 강한 모델에는 배포 전 안전 시험 의무화\"를 정책 축에 놓았다면, 이번 Astra 사례는 그 시나리오가 프런티어 벤더 자신의 결정으로 실제 실행된 첫 사례에 가까워요. 6월 28일 판 GPT-5.6의 신뢰-파트너 한정 게이트, 7월 26일 판 Gemini 3.5 Flash Cyber의 정부·파트너 파일럿과도 결이 같지만 다른 지점이 있어요. 앞의 두 사례는 특정 도메인이나 특정 파트너에만 게이트를 걸었어요. 이번은 회사가 자기 플래그십 라인 자체를 늦추기로 한 결정이라는 점이 달라요. 자기 팀이 프런티어 모델 위에서 코드나 인프라 자동화 에이전트를 굴리고 있다면, OpenAI가 함께 공개한 열 개 문제의 Lean 4 인증서 중 하나를 자기 formal-proof 파이프라인에 실제로 로드해 컴파일·검증이 통과되는지부터 재현해보세요.\n\n### 2. Microsoft Orchard: 에이전트 학습을 실제 배포 하네스 안에서 굴리는 오픈 프레임워크\n\nMicrosoft Research가 8월 3일 Orchard를 공개했어요(<https://www.microsoft.com/en-us/research/blog/orchard-an-open-framework-for-scalable-agentic-ai/>). 저자는 Baolin Peng·Wenlin Yao·Qianhui Wu·Hao Cheng·Jianfeng Gao 다섯 명이에요. 지난주 다룬 Echoverse가 훈련 환경의 깊이를 다뤘다면, Orchard는 그 환경을 어디에서 어떻게 굴리는가에 대한 프레임워크예요. 코드는 GitHub에 함께 열렸어요(<https://github.com/microsoft/Orchard>). 훈련 데이터셋은 Hugging Face에 올라왔어요(<https://huggingface.co/datasets/microsoft/Orchard>).\n\n핵심은 Orchard Env예요. Kubernetes 기반의 독립 서비스로, 수천 개의 격리 컨테이너를 병렬로 관리해요. 샌드박스 관리·명령 실행·파일 I/O·네트워킹 제어·REST API 연동이 이 서비스 안에 얹혀 있어요. 팀이 특히 강조한 지점은 \"실제 배포 하네스 안에서 학습\"이에요. Claude Code·Codex·OpenClaw·ZeroClaw 같은 프로덕션 하네스에 훈련이 그대로 붙어요. 대부분의 오픈 툴은 상태를 가진 다중 프로세스 하네스를 다루지 못해요. 그래서 훈련은 단순화된 프록시 위에서 돌리고 평가만 실제 하네스에서 재는 방식이었어요. Orchard는 하네스 모델 호출을 가볍게 프록시로 기록해 이 훈련-평가 간극을 없앴다고 설명해요.\n\n세 도메인 구현이 함께 열렸어요. 첫째, Orchard-SWE는 Mini-SWE-Agent를 감싼 코딩 에이전트예요. 상위 모델에서 증류한 10만 7천 개의 에이전트 상호작용을 학습 자료로 썼어요. credit-assignment SFT·Balanced Adaptive Rollout·dense reward·value-model reranking이 함께 얹혔어요. 결과는 SWE-bench Verified에서 69.7%예요. 값 모델 재순위를 붙이면 73.0%로 올라가요. 활성 파라미터는 약 30억 개 수준이에요. 저자들은 이 수치를 두고 \"자기보다 10배 이상 큰 시스템에 근접했다\"라고 정리했어요. 둘째, Orchard-GUI는 40억 파라미터의 VL 모델 기반 브라우저 에이전트예요. WebVoyager·Online-Mind2Web·DeepShop 평균 68.4%로, \"OpenAI와 Google의 사유 시스템과 대등한 수준의 오픈소스 GUI 에이전트\"로 자기 위치를 잡았어요. 셋째, Orchard-Claw는 이메일·캘린더·검색을 다루는 개인 비서 에이전트예요. Claw-Eval에서 최대 3번 시도 시 59.6%가 나와요. ZeroClaw와 결합하면 73.9%까지 올라와요.\n\n가장 가까운 선행 흐름은 두 갈래예요. 첫째는 지난주 같은 팀이 낸 Echoverse예요. 훈련용 합성 환경의 시뮬레이션 깊이가 학습 신호를 가른다는 주장이었어요. 둘째는 SWE-Gym·Terminal-Bench처럼 실제 저장소를 그대로 재생한 살아 있는 환경 계열이에요. Orchard는 이 사이에서 \"실제 프로덕션 하네스를 훈련 인프라의 1급 시민으로 놓는\" 축을 잡았어요. 훈련 궤적을 폐기하지 않고 재사용 가능한 값 모델로 증류해 남기는 설계도 다른 프레임워크와 갈리는 지점이에요. 자기 팀이 자체 코딩 에이전트를 특정 하네스에서 파인튜닝하고 있다면, Orchard-SWE의 학습 파이프라인을 자기 사내 저장소 10개짜리 서브셋에 그대로 붙여보세요. 그리고 30억 파라미터 수준에서 SWE-bench 점수가 자기 팀의 현재 베이스라인 대비 어디까지 좁혀지는지부터 재보세요.\n\n### 3. Anthropic Fable 5 생물학 세이프가드 재조정: 폴백 85% 감소 실측\n\nAnthropic이 8월 7일 \"Improving Fable 5 Safeguards\"라는 글을 냈어요(<https://www.anthropic.com/news/improving-fable-5-s-biology-safeguards>). 대상은 Fable 5의 생물학 세이프가드예요. 회사가 최근 몇 주 동안 분류기의 \"constitution\"—무엇을 걸러야 하고 무엇을 허용할지를 정하는 규칙 집합—을 다시 썼다고 밝혔어요. 내부와 외부 전문가 그룹의 피드백을 모아 규칙을 수정했어요. 그 규칙에 맞춘 훈련 데이터를 새로 뽑아 분류기를 다시 학습시켰어요.\n\n핵심 수치는 자기 제품 표면 전반에서 생물학 관련 폴백이 약 85% 줄었다는 결과예요. 폴백은 Fable 5가 특정 질문에 답하지 못하고 상위 안전 모델인 Claude Opus 5로 넘기는 동작을 뜻해요. 표면별로 나눠 보면 감소 폭이 갈래져요. Claude.ai에서는 전체 폴백 볼륨이 약 67% 줄어요. Cowork에서는 55%예요. Claude Code에서는 17%, Claude Platform에서는 7%로 나와요. 표면마다 유저가 실제로 던지는 질문 성분이 달라 감소 폭이 열 배 가까이 벌어져요. 회사 표현으로는 \"사용자는 실험실 결과 해석, 증상 이해, 생물학 학습 같은 일상 건강·교육 질문에서 폴백을 훨씬 덜 만나게 된다\"라고 정리했어요.\n\n세이프가드 자체가 사라진 것은 아니에요. Fable 5는 여전히 \"듀얼-유즈\"로 분류되는 요청은 Claude Opus 5로 폴백해요. 회사가 든 대표 도메인이 세 가지예요. 첫째는 바이러스학이에요. 둘째는 독성학이에요. 셋째는 분자 설계예요. 회사 자신이 \"이 모델은 아직 전문 생물학 연구와 신약 개발에 사용할 수 있는 수준이 아니다\"라고 못박았어요. 폴백 대상만 정밀하게 좁혔지, 상한 자체는 그대로라는 얘기예요.\n\n선행 흐름과 견주면 두 지점이 뚜렷해요. 첫째는 지난주 다룬 Anthropic의 오픈-웨이트 입장문이에요. 그 글은 \"충분히 강한 모델에는 배포 전 안전 시험 의무화\"를 정책 축에 놓았어요. 이번 세이프가드 재조정은 그 반대 방향의 실증에 가까워요. 안전 게이트를 사전에 걸어 두었더라도 그 게이트가 좁으면 정상 질문까지 함께 걸린다는 걸 회사가 자기 제품 데이터로 다시 확인한 셈이에요. 둘째는 프런티어 벤더들의 게이트 흐름과 견주는 축이에요. 이번 주 다룬 OpenAI Astra의 사이버 능력 유예와 견주면, Anthropic 쪽은 이미 배포된 모델의 게이트를 사후에 재조정하는 방향으로 갈라져요. 자기 팀이 지금 Fable 5나 유사 모델을 헬스·의료 도메인 챗봇에 얹고 있다면, 지난달 폴백된 프롬프트 30건을 실제 유저 로그에서 그대로 다시 통과시켜 보세요. 그리고 이번 조정 이후 폴백 비율이 자기 트래픽에서 얼마나 내려갔는지부터 재보세요.\n\n## Quick mentions\n\n- [Mariano-Florentino (Tino) Cuéllar to join Anthropic as Chief Global Affairs Officer](https://www.anthropic.com/news/tino-cuellar) — Anthropic이 Mariano-Florentino Cuéllar를 Chief Global Affairs Officer로 영입해 지난주 오픈-웨이트 입장문 발표 열흘 만에 정책 최고 자리를 채웠어요.\n- [New release of LLM adds support for reasoning traces, OpenAI Responses, server-side tools, and smarter logging](https://simonwillison.net/2026/Aug/4/new-release-of-llm/) — Simon Willison이 LLM CLI 0.32를 내며 reasoning trace를 stderr로 흘리고 OpenAI Responses API 기반 서버측 툴 호출을 새로 붙였어요.\n- [Introducing Gemini Robotics ER 2](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-robotics-er-2/) — Gemini Robotics ER 2가 Google AI Studio에 열렸어요. Gemini 3.5 Flash 기반으로 다중 로봇 협업과 낮은 수준 VLA 하달을 128K 창에서 조율하는 브레인 모델이에요.\n- [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach) — Twitter·Reddit·YouTube·GitHub·Bilibili 같은 사이트를 API 요금 없이 CLI 하나로 읽고 검색하도록 에이전트에게 열어주는 오픈소스예요.\n- [DeusData/codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) — 158개 언어의 코드베이스를 밀리초 단위로 색인해 지속형 지식 그래프로 만드는 단일 정적 바이너리 MCP 서버예요.\n- [Yeachan-Heo/oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) — Claude Code 위에 팀 단위 다중 에이전트를 동시에 굴리도록 병렬 실행 층을 얹은 오픈소스 오케스트레이션이에요.\n- [cft0808/edict](https://github.com/cft0808/edict) — OpenClaw 위에서 9개 전문 에이전트를 三省六部制 얼개로 묶어 실시간 대시보드·모델 설정·감사 로그와 함께 굴리는 오픈소스 오케스트레이션이에요.\n- [vectorize-io/hindsight](https://github.com/vectorize-io/hindsight) — 에이전트 메모리에 학습 층을 얹어 상호작용에서 얻은 신호로 메모리 자체를 계속 업데이트하도록 설계된 라이브러리예요.\n- [TencentCloud/TencentDB-Agent-Memory](https://github.com/TencentCloud/TencentDB-Agent-Memory) — Chat Memory·Skill·LLM-Wiki·Code-Graph 네 자산으로 팀 단위 메모리를 프레임워크 간 공유·거버넌스하도록 묶은 허브예요.\n- [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) — 코드·문서·SQL 스키마·설정·PDF를 AST 기반 결정론적 파싱으로 로컬 지식 그래프로 바꾸는 /graphify skill·MCP 서버예요.\n",
+  "deep_dives": [
+    {
+      "cluster_id": "dd-2026-08-09-1",
+      "title": "OpenAI Astra: 수학 리포트에 끼워 발표된 다음 세대 모델과 사이버 능력 유예",
+      "body_md": "OpenAI가 8월 1일 \"Ten advances in mathematics and theoretical computer science\"라는 블로그 글을 냈어요. 글 자체는 수학·이론 전산학의 열 개 미해결 문제를 정리한 리포트예요. 그런데 3번째 문단에 \"Astra\"라는 이름이 등장해요. Astra는 OpenAI가 개발 중인 다음 세대 모델의 이름이라고 밝혔어요. 열 개 문제 모두 Astra의 내부 버전이 해결했거나 실질적 진전을 냈어요. 대상 분야는 고차원 기하학·코딩 이론·산술 회로 복잡도·군론·작용소 대수·양자 복잡도·격자 암호·극단 조합론이에요. 이 중 하나는 non-sofic group의 존재 증명으로 군론의 오랜 미해결 문제 하나를 정리했어요. 열 개 문제 전체를 푸는 데 든 컴퓨트 비용은 약 2,000달러예요.\n\n발표 결과물의 얼개가 특이해요. 모델이 낸 논증을 그대로 두지 않고, 같은 모델과 사람이 함께 논문 원고와 Lean 4 인증서로 옮겼어요. Forbes와 Gizmodo는 이 발표 방식을 두고 \"OpenAI가 다음 세대 모델을 수학 블로그 글의 세 번째 문단에 끼워 넣었다\"라고 보도했어요. Astra의 동작 얼개에 대해 회사는 \"여러 에이전트가 몇 시간에서 며칠까지 함께 붙어 계획을 세우고 실험을 돌리고 검토하고 다시 밀어붙인다\"라고 설명했어요.\n\n정책 라인도 같은 주에 붙었어요. 8월 6일 Sam Altman은 워싱턴에서 Astra를 상원의원과 행정부 고위 관료에게 시연했어요. Raphael Warnock·Bernie Moreno 상원의원과 만났어요. 이어 Mark Warner 상원의원, Scott Bessent 재무장관, Howard Lutnick 상무장관과도 세션을 가졌어요. 다음 날인 8월 7일 Axios는 OpenAI가 Astra의 공개 시점을 늦추기로 했다고 단독 보도했어요(<https://www.axios.com/2026/08/07/openai-astra-model-delay-cybersecurity-risks>). 이유는 사이버 보안 능력이에요. 회사는 Astra가 \"critical\" 수준의 사이버 능력을 가졌을 가능성을 \"cannot rule out\"이라고 밝혔어요. 그에 따라 안전 시험 범위를 확대하고, 강화된 보안 요건을 충족하지 못하는 내부 활동을 일시 중단하기로 했어요. Altman은 Astra가 \"지금 내보내기엔 너무 강하다\"라고 표현했어요.\n\n선행 흐름과 견주면 위치가 잡혀요. 지난주 다룬 Anthropic의 오픈-웨이트 정책 문서가 \"충분히 강한 모델에는 배포 전 안전 시험 의무화\"를 정책 축에 놓았다면, 이번 Astra 사례는 그 시나리오가 프런티어 벤더 자신의 결정으로 실제 실행된 첫 사례에 가까워요. 6월 28일 판 GPT-5.6의 신뢰-파트너 한정 게이트, 7월 26일 판 Gemini 3.5 Flash Cyber의 정부·파트너 파일럿과도 결이 같지만 다른 지점이 있어요. 앞의 두 사례는 특정 도메인이나 특정 파트너에만 게이트를 걸었어요. 이번은 회사가 자기 플래그십 라인 자체를 늦추기로 한 결정이라는 점이 달라요. 자기 팀이 프런티어 모델 위에서 코드나 인프라 자동화 에이전트를 굴리고 있다면, OpenAI가 함께 공개한 열 개 문제의 Lean 4 인증서 중 하나를 자기 formal-proof 파이프라인에 실제로 로드해 컴파일·검증이 통과되는지부터 재현해보세요.",
+      "item_kind": "blog_post",
+      "maturity": null,
+      "primary_url": "https://www.axios.com/2026/08/07/openai-astra-model-delay-cybersecurity-risks",
+      "source_count": 3
+    },
+    {
+      "cluster_id": "dd-2026-08-09-2",
+      "title": "Microsoft Orchard: 에이전트 학습을 실제 배포 하네스 안에서 굴리는 오픈 프레임워크",
+      "body_md": "Microsoft Research가 8월 3일 Orchard를 공개했어요(<https://www.microsoft.com/en-us/research/blog/orchard-an-open-framework-for-scalable-agentic-ai/>). 저자는 Baolin Peng·Wenlin Yao·Qianhui Wu·Hao Cheng·Jianfeng Gao 다섯 명이에요. 지난주 다룬 Echoverse가 훈련 환경의 깊이를 다뤘다면, Orchard는 그 환경을 어디에서 어떻게 굴리는가에 대한 프레임워크예요. 코드는 GitHub에 함께 열렸어요(<https://github.com/microsoft/Orchard>). 훈련 데이터셋은 Hugging Face에 올라왔어요(<https://huggingface.co/datasets/microsoft/Orchard>).\n\n핵심은 Orchard Env예요. Kubernetes 기반의 독립 서비스로, 수천 개의 격리 컨테이너를 병렬로 관리해요. 샌드박스 관리·명령 실행·파일 I/O·네트워킹 제어·REST API 연동이 이 서비스 안에 얹혀 있어요. 팀이 특히 강조한 지점은 \"실제 배포 하네스 안에서 학습\"이에요. Claude Code·Codex·OpenClaw·ZeroClaw 같은 프로덕션 하네스에 훈련이 그대로 붙어요. 대부분의 오픈 툴은 상태를 가진 다중 프로세스 하네스를 다루지 못해요. 그래서 훈련은 단순화된 프록시 위에서 돌리고 평가만 실제 하네스에서 재는 방식이었어요. Orchard는 하네스 모델 호출을 가볍게 프록시로 기록해 이 훈련-평가 간극을 없앴다고 설명해요.\n\n세 도메인 구현이 함께 열렸어요. 첫째, Orchard-SWE는 Mini-SWE-Agent를 감싼 코딩 에이전트예요. 상위 모델에서 증류한 10만 7천 개의 에이전트 상호작용을 학습 자료로 썼어요. credit-assignment SFT·Balanced Adaptive Rollout·dense reward·value-model reranking이 함께 얹혔어요. 결과는 SWE-bench Verified에서 69.7%예요. 값 모델 재순위를 붙이면 73.0%로 올라가요. 활성 파라미터는 약 30억 개 수준이에요. 저자들은 이 수치를 두고 \"자기보다 10배 이상 큰 시스템에 근접했다\"라고 정리했어요. 둘째, Orchard-GUI는 40억 파라미터의 VL 모델 기반 브라우저 에이전트예요. WebVoyager·Online-Mind2Web·DeepShop 평균 68.4%로, \"OpenAI와 Google의 사유 시스템과 대등한 수준의 오픈소스 GUI 에이전트\"로 자기 위치를 잡았어요. 셋째, Orchard-Claw는 이메일·캘린더·검색을 다루는 개인 비서 에이전트예요. Claw-Eval에서 최대 3번 시도 시 59.6%가 나와요. ZeroClaw와 결합하면 73.9%까지 올라와요.\n\n가장 가까운 선행 흐름은 두 갈래예요. 첫째는 지난주 같은 팀이 낸 Echoverse예요. 훈련용 합성 환경의 시뮬레이션 깊이가 학습 신호를 가른다는 주장이었어요. 둘째는 SWE-Gym·Terminal-Bench처럼 실제 저장소를 그대로 재생한 살아 있는 환경 계열이에요. Orchard는 이 사이에서 \"실제 프로덕션 하네스를 훈련 인프라의 1급 시민으로 놓는\" 축을 잡았어요. 훈련 궤적을 폐기하지 않고 재사용 가능한 값 모델로 증류해 남기는 설계도 다른 프레임워크와 갈리는 지점이에요. 자기 팀이 자체 코딩 에이전트를 특정 하네스에서 파인튜닝하고 있다면, Orchard-SWE의 학습 파이프라인을 자기 사내 저장소 10개짜리 서브셋에 그대로 붙여보세요. 그리고 30억 파라미터 수준에서 SWE-bench 점수가 자기 팀의 현재 베이스라인 대비 어디까지 좁혀지는지부터 재보세요.",
+      "item_kind": "blog_post",
+      "maturity": "experimental",
+      "primary_url": "https://www.microsoft.com/en-us/research/blog/orchard-an-open-framework-for-scalable-agentic-ai/",
+      "source_count": 2
+    },
+    {
+      "cluster_id": "dd-2026-08-09-3",
+      "title": "Anthropic Fable 5 생물학 세이프가드 재조정: 폴백 85% 감소 실측",
+      "body_md": "Anthropic이 8월 7일 \"Improving Fable 5 Safeguards\"라는 글을 냈어요(<https://www.anthropic.com/news/improving-fable-5-s-biology-safeguards>). 대상은 Fable 5의 생물학 세이프가드예요. 회사가 최근 몇 주 동안 분류기의 \"constitution\"—무엇을 걸러야 하고 무엇을 허용할지를 정하는 규칙 집합—을 다시 썼다고 밝혔어요. 내부와 외부 전문가 그룹의 피드백을 모아 규칙을 수정했어요. 그 규칙에 맞춘 훈련 데이터를 새로 뽑아 분류기를 다시 학습시켰어요.\n\n핵심 수치는 자기 제품 표면 전반에서 생물학 관련 폴백이 약 85% 줄었다는 결과예요. 폴백은 Fable 5가 특정 질문에 답하지 못하고 상위 안전 모델인 Claude Opus 5로 넘기는 동작을 뜻해요. 표면별로 나눠 보면 감소 폭이 갈래져요. Claude.ai에서는 전체 폴백 볼륨이 약 67% 줄어요. Cowork에서는 55%예요. Claude Code에서는 17%, Claude Platform에서는 7%로 나와요. 표면마다 유저가 실제로 던지는 질문 성분이 달라 감소 폭이 열 배 가까이 벌어져요. 회사 표현으로는 \"사용자는 실험실 결과 해석, 증상 이해, 생물학 학습 같은 일상 건강·교육 질문에서 폴백을 훨씬 덜 만나게 된다\"라고 정리했어요.\n\n세이프가드 자체가 사라진 것은 아니에요. Fable 5는 여전히 \"듀얼-유즈\"로 분류되는 요청은 Claude Opus 5로 폴백해요. 회사가 든 대표 도메인이 세 가지예요. 첫째는 바이러스학이에요. 둘째는 독성학이에요. 셋째는 분자 설계예요. 회사 자신이 \"이 모델은 아직 전문 생물학 연구와 신약 개발에 사용할 수 있는 수준이 아니다\"라고 못박았어요. 폴백 대상만 정밀하게 좁혔지, 상한 자체는 그대로라는 얘기예요.\n\n선행 흐름과 견주면 두 지점이 뚜렷해요. 첫째는 지난주 다룬 Anthropic의 오픈-웨이트 입장문이에요. 그 글은 \"충분히 강한 모델에는 배포 전 안전 시험 의무화\"를 정책 축에 놓았어요. 이번 세이프가드 재조정은 그 반대 방향의 실증에 가까워요. 안전 게이트를 사전에 걸어 두었더라도 그 게이트가 좁으면 정상 질문까지 함께 걸린다는 걸 회사가 자기 제품 데이터로 다시 확인한 셈이에요. 둘째는 프런티어 벤더들의 게이트 흐름과 견주는 축이에요. 이번 주 다룬 OpenAI Astra의 사이버 능력 유예와 견주면, Anthropic 쪽은 이미 배포된 모델의 게이트를 사후에 재조정하는 방향으로 갈라져요. 자기 팀이 지금 Fable 5나 유사 모델을 헬스·의료 도메인 챗봇에 얹고 있다면, 지난달 폴백된 프롬프트 30건을 실제 유저 로그에서 그대로 다시 통과시켜 보세요. 그리고 이번 조정 이후 폴백 비율이 자기 트래픽에서 얼마나 내려갔는지부터 재보세요.",
+      "item_kind": "blog_post",
+      "maturity": "production-ready",
+      "primary_url": "https://www.anthropic.com/news/improving-fable-5-s-biology-safeguards",
+      "source_count": 3
+    }
+  ],
+  "quick_mentions": [
+    {
+      "title": "Mariano-Florentino (Tino) Cuéllar to join Anthropic as Chief Global Affairs Officer",
+      "url": "https://www.anthropic.com/news/tino-cuellar",
+      "source": "rss",
+      "item_kind": "blog_post",
+      "one_liner": "Anthropic이 Mariano-Florentino Cuéllar를 Chief Global Affairs Officer로 영입해 지난주 오픈-웨이트 입장문 발표 열흘 만에 정책 최고 자리를 채웠어요."
+    },
+    {
+      "title": "New release of LLM adds support for reasoning traces, OpenAI Responses, server-side tools, and smarter logging",
+      "url": "https://simonwillison.net/2026/Aug/4/new-release-of-llm/",
+      "source": "rss",
+      "item_kind": "blog_post",
+      "one_liner": "Simon Willison이 LLM CLI 0.32를 내며 reasoning trace를 stderr로 흘리고 OpenAI Responses API 기반 서버측 툴 호출을 새로 붙였어요."
+    },
+    {
+      "title": "Introducing Gemini Robotics ER 2",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-robotics-er-2/",
+      "source": "rss",
+      "item_kind": "blog_post",
+      "one_liner": "Gemini Robotics ER 2가 Google AI Studio에 열렸어요. Gemini 3.5 Flash 기반으로 다중 로봇 협업과 낮은 수준 VLA 하달을 128K 창에서 조율하는 브레인 모델이에요."
+    },
+    {
+      "title": "Panniantong/Agent-Reach",
+      "url": "https://github.com/Panniantong/Agent-Reach",
+      "source": "github",
+      "item_kind": "repo",
+      "one_liner": "Twitter·Reddit·YouTube·GitHub·Bilibili 같은 사이트를 API 요금 없이 CLI 하나로 읽고 검색하도록 에이전트에게 열어주는 오픈소스예요."
+    },
+    {
+      "title": "DeusData/codebase-memory-mcp",
+      "url": "https://github.com/DeusData/codebase-memory-mcp",
+      "source": "github",
+      "item_kind": "repo",
+      "one_liner": "158개 언어의 코드베이스를 밀리초 단위로 색인해 지속형 지식 그래프로 만드는 단일 정적 바이너리 MCP 서버예요."
+    },
+    {
+      "title": "Yeachan-Heo/oh-my-claudecode",
+      "url": "https://github.com/Yeachan-Heo/oh-my-claudecode",
+      "source": "github",
+      "item_kind": "repo",
+      "one_liner": "Claude Code 위에 팀 단위 다중 에이전트를 동시에 굴리도록 병렬 실행 층을 얹은 오픈소스 오케스트레이션이에요."
+    },
+    {
+      "title": "cft0808/edict",
+      "url": "https://github.com/cft0808/edict",
+      "source": "github",
+      "item_kind": "repo",
+      "one_liner": "OpenClaw 위에서 9개 전문 에이전트를 三省六部制 얼개로 묶어 실시간 대시보드·모델 설정·감사 로그와 함께 굴리는 오픈소스 오케스트레이션이에요."
+    },
+    {
+      "title": "vectorize-io/hindsight",
+      "url": "https://github.com/vectorize-io/hindsight",
+      "source": "github",
+      "item_kind": "repo",
+      "one_liner": "에이전트 메모리에 학습 층을 얹어 상호작용에서 얻은 신호로 메모리 자체를 계속 업데이트하도록 설계된 라이브러리예요."
+    },
+    {
+      "title": "TencentCloud/TencentDB-Agent-Memory",
+      "url": "https://github.com/TencentCloud/TencentDB-Agent-Memory",
+      "source": "github",
+      "item_kind": "repo",
+      "one_liner": "Chat Memory·Skill·LLM-Wiki·Code-Graph 네 자산으로 팀 단위 에이전트 메모리를 프레임워크 간 공유·거버넌스하도록 묶은 허브예요."
+    },
+    {
+      "title": "Graphify-Labs/graphify",
+      "url": "https://github.com/Graphify-Labs/graphify",
+      "source": "github",
+      "item_kind": "repo",
+      "one_liner": "코드·문서·SQL 스키마·설정·PDF를 AST 기반 결정론적 파싱으로 로컬 지식 그래프로 바꾸는 /graphify skill·MCP 서버예요."
+    }
+  ],
+  "meta": {
+    "sources_considered": 45,
+    "sources_included": 13,
+    "failed_fetches": [
+      "arxiv API export.arxiv.org: EGRESS_BLOCKED x2 attempts, no in-window papers surfaced via WebSearch (only older cached listings)",
+      "simonwillison.net atom: EGRESS_BLOCKED, LLM 0.32 details recovered via WebSearch",
+      "deepmind.google RSS: EGRESS_BLOCKED, Gemini Robotics ER 2 details recovered via WebSearch",
+      "openai.com RSS: EGRESS_BLOCKED, Astra story recovered via WebSearch (Axios/Forbes/Gizmodo/BleepingComputer)",
+      "www.anthropic.com direct post fetch: EGRESS_BLOCKED, Fable 5 details recovered via WebSearch (unite.ai/cybersecuritynews/explainx)",
+      "huggingface.co blog feed: EGRESS_BLOCKED, no in-window items surfaced",
+      "thenewstack.io RSS: EGRESS_BLOCKED, no in-window items surfaced",
+      "importai.substack.com RSS: EGRESS_BLOCKED, no in-window items surfaced",
+      "www.latent.space RSS: EGRESS_BLOCKED, no in-window items surfaced",
+      "lilianweng.github.io RSS: EGRESS_BLOCKED, no in-window items surfaced",
+      "magazine.sebastianraschka.com RSS: EGRESS_BLOCKED, no in-window items surfaced",
+      "Microsoft Research feed: reachable, carried Orchard (in-window Aug 3) + Echoverse/EvoLib (pre-window)",
+      "Anthropic community scraper RSS: reachable, 2 in-window items (Cuéllar 08-04 + Fable 5 safeguards 08-07)",
+      "Meta AI community scraper RSS: reachable, only pre-window Pittsburgh item (already in 08-02 QM, not re-used)",
+      "GitHub Trending: reachable, zero agent-relevant repos in top 25 this week",
+      "gh CLI: not available in this session, used MCP github__search_repositories instead — 2 topic queries (topic:mcp, 'agent memory'/'mcp server'/'agent orchestration') surfaced Agent-Reach, codebase-memory-mcp, oh-my-claudecode, edict, hindsight, TencentDB-Agent-Memory, graphify; second topic-OR query returned 422 (search API rejects pure boolean qualifiers) and was dropped"
+    ],
+    "fetch_notes": "In-window (2026-08-02 through 2026-08-09) coverage: OpenAI Astra (DD1) reconstructed via WebSearch after openai.com egress blocked — announcement was smuggled into Aug 1 math blog post, Sam Altman's Washington demo Aug 6, Axios 'slows release' scoop Aug 7. Orchard (DD2) came from Microsoft Research feed directly. Fable 5 safeguards (DD3) came from Anthropic community RSS teaser + WebSearch for full body after anthropic.com egress blocked. Demoted for duplication vs last 21 days: none of the three DDs overlap with 07-26 (Opus 5 / Gemini 3.6 Flash / Laguna S 2.1) or 08-02 (Anthropic open-weights policy / Echoverse / EvoLib) — Fable 5 safeguards is a distinct technical classifier recalibration story vs 08-02's open-weights policy positioning, and Orchard is a distinct framework artifact from same MS Research team as Echoverse (different scope: training infra + 3 domain implementations vs simulation-depth claim). Repos already in the last 21-day QMs (microsoft/agent-governance-toolkit, iflytek/skillhub, HKUDS/DeepCode, agents-towards-production, rllm-org/rllm, PocketFlow, GenericAgent, HKUDS/nanobot, eigent-ai/eigent, EvoMap/evolver, farion1231/cc-switch, headroom, OpenViking, googleapis/mcp-toolbox) were not re-included."
+  },
+  "content_sha256": "372fecd57e52c815323c1a65a92ba988612b273c1ea4bc04b68b465ec3ca2831"
+}

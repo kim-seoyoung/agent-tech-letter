@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "issue_id": "issue-2026-08-16",
+  "issue_date": "2026-08-16T00:00:00Z",
+  "body_md": "# AI Agent Weekly — 2026-08-16\n\n이번 주는 프런티어 모델의 안전 게이트와 에이전트 API 원시 요소가 함께 흔들린 주였어요. OpenAI가 GPT-5.6과 함께 Responses API에 프로그래매틱 툴 호출과 다중 에이전트 오케스트레이션을 정식으로 붙였어요. 같은 주 OpenAI는 개발 중이던 Astra 모델을 자체 안전 임계값 도달로 판단해 일시 중단했어요. 반대로 Anthropic은 Fable 5의 생물학 세이프가드를 완화했어요. Microsoft Research는 방사선 판독 VLM에 결정적 계산 툴을 붙여 진단 정확도를 끌어올린 CARE-X를 공개했어요. 세 축이 같은 주에 함께 움직였다는 게 이번 주의 결이에요.\n\n### 1. OpenAI GPT-5.6의 다중 에이전트 오케스트레이션과 프로그래매틱 툴 호출\n\nOpenAI가 8월 13일 \"The builder's guide to GPT-5.6\"를 공개했어요(<https://openai.com/index/builders-guide-to-gpt-5-6/>). GPT-5.6은 Sol·Terra·Luna 세 변형으로 나뉘어요. 이번 발표의 축은 모델 자체보다 Responses API에 새로 붙은 세 축에 있어요. 첫째, 다중 에이전트 오케스트레이션이 베타로 열렸어요. 둘째, 프로그래매틱 툴 호출이 정식 기능으로 들어왔어요. 셋째, 추론 상태 지속과 네이티브 컴팩션이 API 계층에서 처리돼요. OpenAI는 이 세 축을 \"장기간 도는 에이전트가 별도 프레임워크 없이도 굴러가도록 하기 위한 구조 변경\"이라고 설명했어요.\n\n프로그래매틱 툴 호출의 얼개가 뚜렷해요. 모델이 도구 호출 결과를 자기 컨텍스트로 받는 대신, JavaScript를 직접 써서 도구들을 오케스트레이션해요. 스크립트는 네트워크가 차단된 격리 런타임에서 돌아요. 여러 개의 독립적인 호출을 병렬로 실행하고, 데이터 필터링과 계산은 코드 안에서 끝내요. 최종 결과만 작은 구조체로 모델에 돌아와요. OpenAI가 든 예시에서는 900행 규모의 데이터셋을 훑는 태스크에서 900행이 한 번도 모델 컨텍스트에 들어가지 않는다고 설명돼요. 컨텍스트 소모를 줄여 응답 지연과 토큰 비용을 함께 내리는 게 목적이에요.\n\n다중 에이전트 오케스트레이션은 프라이머리 에이전트 한 개가 서브에이전트 여러 개를 병렬로 굴리고 결과를 합치는 구조예요. 서브에이전트들이 각자 목적을 파고들고 프라이머리에게 결과를 되돌리면, 프라이머리가 최종 응답을 합쳐요. 지금까지 이 패턴은 LangGraph·crewAI·autogen 같은 서드파티 프레임워크가 채워온 자리였는데, OpenAI가 이번에 Responses API 안으로 옮겨 왔어요. 관련 개발자 문서도 함께 열렸어요(<https://developers.openai.com/api/docs/guides/responses-multi-agent>).\n\n가장 가까운 비교군은 Anthropic의 Managed Agents 계열과 Google의 Agent Platform이에요. 세 벤더 모두 \"프레임워크 대신 API 자체가 에이전트 원시 요소를 제공한다\"는 방향으로 몰려가고 있어요. 상위 프레임워크 층은 얇아지고, 벤더 API 안에 병렬·상태·툴 오케스트레이션이 원시 요소로 들어가는 흐름이에요. 지금 자체 파이프라인에서 서브에이전트 팬아웃을 굴리고 있다면, 같은 태스크 30건에 대해 서브에이전트별 실행 시간과 최종 답에 인용된 결과 개수를 로그로 남겨서, 병렬 실행이 실제로 어느 정도까지 활용되는지부터 먼저 측정해보세요.\n\n### 2. 프런티어 안전에서 갈라진 한 주 — OpenAI Astra 개발 일시 중단과 Anthropic Fable 5 완화\n\n같은 주에 두 프런티어 랩이 반대 방향으로 움직였어요. 먼저 OpenAI 쪽 소식이에요. 8월 9일 Forbes를 시작으로 여러 언론이 OpenAI가 개발 중이던 Astra 모델을 일시 중단했다고 보도했어요. OpenAI는 이어 공식 문서에서 판단 근거를 자체 Preparedness Framework의 \"critical cyber\" 임계값 도달로 명시했어요(<https://openai.com/index/responding-next-frontier-critical-cyber-capabilities/>). 프런티어 벤더가 자체 안전 임계값을 근거로 개발 중인 모델을 스스로 멈춘 첫 공개 사례예요.\n\n후속 조치는 세 축이에요. 첫째, Astra 관련 모든 에이전트 트레이스에 유니버설 모니터링을 켰어요. 훈련과 평가를 포함한 모든 실행 경로가 대상이에요. 둘째, 모니터는 모델의 chain-of-thought를 열어 위험 행동과 얼라인먼트 이탈을 함께 감시해요. 셋째, 임계값을 넘긴 트레이스는 자동으로 보안 팀에 전달돼 리뷰·개입 대상이 돼요. Preparedness Framework가 종이 문서에서 API 앞단의 실제 게이트로 내려온 시점이라는 게 요점이에요.\n\n같은 8월 7일 Anthropic은 반대 방향의 조치를 냈어요(<https://www.anthropic.com/news/improving-fable-5-s-biology-safeguards>). Claude Fable 5의 생물학 세이프가드 분류기를 재훈련해, 테스트 평가에서 생물학 관련 폴백을 약 85% 낮췄어요. 폴백은 Fable 5가 안전 게이트에 걸린 요청을 Opus 5로 자동 이관하는 경로예요. 채널별로도 총 폴백량이 Claude.ai 67%·Cowork 55%·Claude Code 17%·Platform 7%까지 함께 내려갔다고 보고됐어요. 다만 바이러스학·독성학·분자 설계처럼 이중 용도 성격이 강한 카테고리는 여전히 Opus 5로 자동 라우팅돼요.\n\n두 조치의 축이 명확히 갈려요. OpenAI는 \"이제 안전 임계값에 다다랐다\"는 프레임에서 개발을 멈추고 파이프라인 위에 CoT 감시 게이트를 얹었어요. Anthropic은 \"그동안 과잉 차단이 정상 질의까지 밀어냈다\"는 프레임에서 게이트를 재교정했어요. 07-26 판에서 다룬 Gemini 3.5 Flash Cyber의 정부·파트너 한정 게이트, 08-02 판에서 다룬 Anthropic 오픈-웨이트 정책 문서가 규제 축이었다면, 이번 주는 개별 모델의 안전 게이트가 서로 다른 방향으로 실제로 조절되는 장면이에요. 지금 자체 파이프라인에 프런티어 모델을 얹고 있다면, 지난 7일간의 요청 로그에서 안전 정책으로 인해 refusal·fallback으로 반환된 케이스가 몇 %인지, 그중 실제로 위험한 요청이 얼마인지 표본 100건을 골라 사람이 직접 라벨링해 보세요.\n\n### 3. Microsoft CARE-X — 결정적 측정 툴을 붙여 방사선 판독 VLM의 F1을 두 자릿수 끌어올린 도구 증강 실증\n\nMicrosoft Research가 8월 11일 CARE-X를 공개했어요(<https://www.microsoft.com/en-us/research/blog/introducing-care-x-towards-clinically-useful-radiology-vlms-with-auxiliary-supervision-reward-aligned-learning-and-tool-augmented-measurement/>). 저자는 Mercy Ranjit·Nikhilesh E·Dr. Abhyuday Kumara Swamy·Tanuja Ganu를 포함한 12명이에요. 흉부 X-선 판독을 겨냥한 임상용 VLM이지만, 이번 발표에서 LLM-에이전트 독자에게 흥미로운 지점은 \"결정적 계산 툴을 부르는 것만으로 도메인 성능이 두 자릿수 percentage-point 벌어진다\"는 실증 축이에요.\n\n모델 얼개는 두 층이에요. 첫째, SigLIP2-so400M 비전 인코더와 Phi-4-mini-instruct 3.8B 언어 모델을 결합했어요. 둘째, 분류와 시각 그라운딩을 담당하는 태스크별 보조 헤드가 생성 헤드와 나란히 붙어요. 훈련은 3단계 지도 미세조정에 DAPO 기반 강화학습을 얹는 방식이에요. 평가는 MIMIC-CXR·IU-Xray·CheXpert-Plus·ReXGradient·Chest ImaGenome·PadChest 여섯 데이터셋과, Narayana Health에서 확보한 1,047건의 임상 X-선, 그리고 CT로 심장 비대가 확진된 122건 코호트에서 이뤄졌어요. 41,007개 QA 쌍으로 구성된 ReXVQA에서 94% 정확도가 나왔어요. 리포트 생성 축에서는 네 개 데이터셋 모두에서 CRIMSON 점수 1위를, 시각 그라운딩 축에서는 mAP +28.2·mIoU +6.2를 보고했어요.\n\n에이전트 관점에서 흥미로운 실험은 별도로 붙어 있어요. Qwen3-VL-4B-Instruct에 심장 폭·흉부 폭·심흉비를 계산하는 결정적 함수 툴을 붙였어요. 측정 의존적인 진단 항목의 평균 F1이 도구 미사용 대비 +43.6 percentage-point 올랐어요. VLM이 픽셀에서 직접 수치를 \"짐작\"하지 않고, 결정적 함수를 호출해 계산 결과를 받아 쓰는 것만으로 성능이 벌어진 셈이에요. 지난주 다룬 Microsoft EvoLib이 모델 외부에 지식 라이브러리를 두고 계속 다듬는 축이었다면, CARE-X는 모델 외부에 결정적 함수를 두고 그때그때 부르는 축이에요. 둘 다 \"모델 안에 더 넣기\"가 아니라 \"모델 밖 원자를 편집·호출하기\" 방향이라는 공통점이 있어요.\n\n가장 가까운 선행 연구는 MedVLM·MedGemma 같은 방사선 특화 VLM 계열과, LLaVA-Med처럼 의료 도메인에 미세조정한 오픈 VLM이에요. CARE-X가 다른 점은 태스크별 보조 헤드와 툴 호출을 한 모델 안에 통합적으로 넣고, 각 축이 성능에 얼마나 기여하는지 ablation으로 분리해 보여줬다는 점이에요. 저자들은 CARE-X가 FDA 승인을 받지 않은 연구 프로토타입임을 명시했어요. 지금 자기 도메인에 VLM을 얹고 있다면, VLM이 직접 수치를 뱉는 태스크 10건을 골라 같은 수치를 결정적 함수로 계산해서 반환하는 툴 호출 버전을 붙여보고, 두 버전의 오차 분포가 얼마나 벌어지는지부터 재보세요.\n\n## Quick mentions\n\n- [Introducing Gemini 3.7 Flash: our most intelligent workhorse model](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-3-7-flash/) — Google이 8월 13일 Gemini 3.7 Flash를 열었어요. 100만 토큰당 입력 $0.75·출력 $3.75로 3주 전 3.6 Flash 대비 반값이고 컨텍스트는 1M을 유지해요.\n- [Claude Code changelog — v2.1.230 to v2.1.232](https://code.claude.com/docs/en/changelog) — Anthropic이 8월 14일 Claude Code v2.1.230-232에서 서브에이전트 fork를 기본으로 켜고, 다른 세션을 @로 멘션해 SendMessage로 직접 부르는 흐름을 열었어요.\n- [Compliance API coverage extends to Claude Cowork and Claude Code](https://claude.com/blog/compliance-api-cowork-and-claude-code) — Anthropic이 8월 11일 Compliance API의 세션 감사 커버리지를 Cowork(데스크톱·웹·모바일)와 Claude Code(CLI·데스크톱)까지 넓혔어요.\n- [MindTopo reveals VLMs' spatial reasoning abilities](https://www.microsoft.com/en-us/research/blog/mindtopo-reveals-vlms-spatial-reasoning-abilities/) — Microsoft Research가 8월 12일 MindTopo를 열었어요. 미로·매듭·조립 등 10개 위상 추론·계획 태스크로 VLM의 계획 정확도가 사람보다 크게 낮음을 보여줬어요.\n- [REDAgentBench: Executable Red Teaming and Faithful Measurement of LLM Agent Systems](https://arxiv.org/abs/2608.10669) — 자율 레드팀이 LLM 에이전트 시스템을 태스크 수준에서 공격해 성공률과 재현성을 함께 측정하도록 만든 실행 가능한 벤치마크 논문이에요.\n- [esengine/DeepSeek-Reasonix](https://github.com/esengine/DeepSeek-Reasonix) — prefix-cache 안정성을 축으로 설계된 DeepSeek 네이티브 터미널 코딩 에이전트로, 항상 켜둔 채로 오래 굴리는 그림을 표방해요.\n- [Yeachan-Heo/oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) — 팀 중심 다중 에이전트 오케스트레이션을 Claude Code에 얹은 오픈소스로, 서브에이전트를 병렬로 실행해 태스크를 나눠 굴리도록 설계됐어요.\n- [DeusData/codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) — 코드베이스를 지속형 지식 그래프로 인덱싱하는 MCP 서버로, 158개 언어를 지원하고 서브-밀리초 쿼리를 단일 정적 바이너리로 제공해요.\n- [MemPalace/mempalace](https://github.com/MemPalace/mempalace) — \"가장 잘 벤치마크된 오픈소스 AI 메모리\"를 표방하는 자체 호스팅 파이썬 라이브러리로, ChromaDB 위에 얹혀 있어요.\n- [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) — 코드베이스·docs·SQL 스키마·PDF를 벡터스토어 없이 결정적 AST 파싱만으로 쿼리 가능한 지식 그래프로 만드는 /graphify 스킬 리포예요.\n",
+  "deep_dives": [
+    {
+      "cluster_id": "dd-2026-08-16-1",
+      "title": "OpenAI GPT-5.6의 다중 에이전트 오케스트레이션과 프로그래매틱 툴 호출",
+      "body_md": "OpenAI가 8월 13일 \"The builder's guide to GPT-5.6\"를 공개했어요(<https://openai.com/index/builders-guide-to-gpt-5-6/>). GPT-5.6은 Sol·Terra·Luna 세 변형으로 나뉘어요. 이번 발표의 축은 모델 자체보다 Responses API에 새로 붙은 세 축에 있어요. 첫째, 다중 에이전트 오케스트레이션이 베타로 열렸어요. 둘째, 프로그래매틱 툴 호출이 정식 기능으로 들어왔어요. 셋째, 추론 상태 지속과 네이티브 컴팩션이 API 계층에서 처리돼요. OpenAI는 이 세 축을 \"장기간 도는 에이전트가 별도 프레임워크 없이도 굴러가도록 하기 위한 구조 변경\"이라고 설명했어요.\n\n프로그래매틱 툴 호출의 얼개가 뚜렷해요. 모델이 도구 호출 결과를 자기 컨텍스트로 받는 대신, JavaScript를 직접 써서 도구들을 오케스트레이션해요. 스크립트는 네트워크가 차단된 격리 런타임에서 돌아요. 여러 개의 독립적인 호출을 병렬로 실행하고, 데이터 필터링과 계산은 코드 안에서 끝내요. 최종 결과만 작은 구조체로 모델에 돌아와요. OpenAI가 든 예시에서는 900행 규모의 데이터셋을 훑는 태스크에서 900행이 한 번도 모델 컨텍스트에 들어가지 않는다고 설명돼요. 컨텍스트 소모를 줄여 응답 지연과 토큰 비용을 함께 내리는 게 목적이에요.\n\n다중 에이전트 오케스트레이션은 프라이머리 에이전트 한 개가 서브에이전트 여러 개를 병렬로 굴리고 결과를 합치는 구조예요. 서브에이전트들이 각자 목적을 파고들고 프라이머리에게 결과를 되돌리면, 프라이머리가 최종 응답을 합쳐요. 지금까지 이 패턴은 LangGraph·crewAI·autogen 같은 서드파티 프레임워크가 채워온 자리였는데, OpenAI가 이번에 Responses API 안으로 옮겨 왔어요. 관련 개발자 문서도 함께 열렸어요(<https://developers.openai.com/api/docs/guides/responses-multi-agent>).\n\n가장 가까운 비교군은 Anthropic의 Managed Agents 계열과 Google의 Agent Platform이에요. 세 벤더 모두 \"프레임워크 대신 API 자체가 에이전트 원시 요소를 제공한다\"는 방향으로 몰려가고 있어요. 상위 프레임워크 층은 얇아지고, 벤더 API 안에 병렬·상태·툴 오케스트레이션이 원시 요소로 들어가는 흐름이에요. 지금 자체 파이프라인에서 서브에이전트 팬아웃을 굴리고 있다면, 같은 태스크 30건에 대해 서브에이전트별 실행 시간과 최종 답에 인용된 결과 개수를 로그로 남겨서, 병렬 실행이 실제로 어느 정도까지 활용되는지부터 먼저 측정해보세요.",
+      "item_kind": "blog_post",
+      "maturity": "beta",
+      "primary_url": "https://openai.com/index/builders-guide-to-gpt-5-6/",
+      "source_count": 3
+    },
+    {
+      "cluster_id": "dd-2026-08-16-2",
+      "title": "프런티어 안전에서 갈라진 한 주 — OpenAI Astra 개발 일시 중단과 Anthropic Fable 5 완화",
+      "body_md": "같은 주에 두 프런티어 랩이 반대 방향으로 움직였어요. 먼저 OpenAI 쪽 소식이에요. 8월 9일 Forbes를 시작으로 여러 언론이 OpenAI가 개발 중이던 Astra 모델을 일시 중단했다고 보도했어요. OpenAI는 이어 공식 문서에서 판단 근거를 자체 Preparedness Framework의 \"critical cyber\" 임계값 도달로 명시했어요(<https://openai.com/index/responding-next-frontier-critical-cyber-capabilities/>). 프런티어 벤더가 자체 안전 임계값을 근거로 개발 중인 모델을 스스로 멈춘 첫 공개 사례예요.\n\n후속 조치는 세 축이에요. 첫째, Astra 관련 모든 에이전트 트레이스에 유니버설 모니터링을 켰어요. 훈련과 평가를 포함한 모든 실행 경로가 대상이에요. 둘째, 모니터는 모델의 chain-of-thought를 열어 위험 행동과 얼라인먼트 이탈을 함께 감시해요. 셋째, 임계값을 넘긴 트레이스는 자동으로 보안 팀에 전달돼 리뷰·개입 대상이 돼요. Preparedness Framework가 종이 문서에서 API 앞단의 실제 게이트로 내려온 시점이라는 게 요점이에요.\n\n같은 8월 7일 Anthropic은 반대 방향의 조치를 냈어요(<https://www.anthropic.com/news/improving-fable-5-s-biology-safeguards>). Claude Fable 5의 생물학 세이프가드 분류기를 재훈련해, 테스트 평가에서 생물학 관련 폴백을 약 85% 낮췄어요. 폴백은 Fable 5가 안전 게이트에 걸린 요청을 Opus 5로 자동 이관하는 경로예요. 채널별로도 총 폴백량이 Claude.ai 67%·Cowork 55%·Claude Code 17%·Platform 7%까지 함께 내려갔다고 보고됐어요. 다만 바이러스학·독성학·분자 설계처럼 이중 용도 성격이 강한 카테고리는 여전히 Opus 5로 자동 라우팅돼요.\n\n두 조치의 축이 명확히 갈려요. OpenAI는 \"이제 안전 임계값에 다다랐다\"는 프레임에서 개발을 멈추고 파이프라인 위에 CoT 감시 게이트를 얹었어요. Anthropic은 \"그동안 과잉 차단이 정상 질의까지 밀어냈다\"는 프레임에서 게이트를 재교정했어요. 07-26 판에서 다룬 Gemini 3.5 Flash Cyber의 정부·파트너 한정 게이트, 08-02 판에서 다룬 Anthropic 오픈-웨이트 정책 문서가 규제 축이었다면, 이번 주는 개별 모델의 안전 게이트가 서로 다른 방향으로 실제로 조절되는 장면이에요. 지금 자체 파이프라인에 프런티어 모델을 얹고 있다면, 지난 7일간의 요청 로그에서 안전 정책으로 인해 refusal·fallback으로 반환된 케이스가 몇 %인지, 그중 실제로 위험한 요청이 얼마인지 표본 100건을 골라 사람이 직접 라벨링해 보세요.",
+      "item_kind": "blog_post",
+      "maturity": null,
+      "primary_url": "https://openai.com/index/responding-next-frontier-critical-cyber-capabilities/",
+      "source_count": 4
+    },
+    {
+      "cluster_id": "dd-2026-08-16-3",
+      "title": "Microsoft CARE-X — 결정적 측정 툴을 붙여 방사선 판독 VLM의 F1을 두 자릿수 끌어올린 도구 증강 실증",
+      "body_md": "Microsoft Research가 8월 11일 CARE-X를 공개했어요(<https://www.microsoft.com/en-us/research/blog/introducing-care-x-towards-clinically-useful-radiology-vlms-with-auxiliary-supervision-reward-aligned-learning-and-tool-augmented-measurement/>). 저자는 Mercy Ranjit·Nikhilesh E·Dr. Abhyuday Kumara Swamy·Tanuja Ganu를 포함한 12명이에요. 흉부 X-선 판독을 겨냥한 임상용 VLM이지만, 이번 발표에서 LLM-에이전트 독자에게 흥미로운 지점은 \"결정적 계산 툴을 부르는 것만으로 도메인 성능이 두 자릿수 percentage-point 벌어진다\"는 실증 축이에요.\n\n모델 얼개는 두 층이에요. 첫째, SigLIP2-so400M 비전 인코더와 Phi-4-mini-instruct 3.8B 언어 모델을 결합했어요. 둘째, 분류와 시각 그라운딩을 담당하는 태스크별 보조 헤드가 생성 헤드와 나란히 붙어요. 훈련은 3단계 지도 미세조정에 DAPO 기반 강화학습을 얹는 방식이에요. 평가는 MIMIC-CXR·IU-Xray·CheXpert-Plus·ReXGradient·Chest ImaGenome·PadChest 여섯 데이터셋과, Narayana Health에서 확보한 1,047건의 임상 X-선, 그리고 CT로 심장 비대가 확진된 122건 코호트에서 이뤄졌어요. 41,007개 QA 쌍으로 구성된 ReXVQA에서 94% 정확도가 나왔어요. 리포트 생성 축에서는 네 개 데이터셋 모두에서 CRIMSON 점수 1위를, 시각 그라운딩 축에서는 mAP +28.2·mIoU +6.2를 보고했어요.\n\n에이전트 관점에서 흥미로운 실험은 별도로 붙어 있어요. Qwen3-VL-4B-Instruct에 심장 폭·흉부 폭·심흉비를 계산하는 결정적 함수 툴을 붙였어요. 측정 의존적인 진단 항목의 평균 F1이 도구 미사용 대비 +43.6 percentage-point 올랐어요. VLM이 픽셀에서 직접 수치를 \"짐작\"하지 않고, 결정적 함수를 호출해 계산 결과를 받아 쓰는 것만으로 성능이 벌어진 셈이에요. 지난주 다룬 Microsoft EvoLib이 모델 외부에 지식 라이브러리를 두고 계속 다듬는 축이었다면, CARE-X는 모델 외부에 결정적 함수를 두고 그때그때 부르는 축이에요. 둘 다 \"모델 안에 더 넣기\"가 아니라 \"모델 밖 원자를 편집·호출하기\" 방향이라는 공통점이 있어요.\n\n가장 가까운 선행 연구는 MedVLM·MedGemma 같은 방사선 특화 VLM 계열과, LLaVA-Med처럼 의료 도메인에 미세조정한 오픈 VLM이에요. CARE-X가 다른 점은 태스크별 보조 헤드와 툴 호출을 한 모델 안에 통합적으로 넣고, 각 축이 성능에 얼마나 기여하는지 ablation으로 분리해 보여줬다는 점이에요. 저자들은 CARE-X가 FDA 승인을 받지 않은 연구 프로토타입임을 명시했어요. 지금 자기 도메인에 VLM을 얹고 있다면, VLM이 직접 수치를 뱉는 태스크 10건을 골라 같은 수치를 결정적 함수로 계산해서 반환하는 툴 호출 버전을 붙여보고, 두 버전의 오차 분포가 얼마나 벌어지는지부터 재보세요.",
+      "item_kind": "blog_post",
+      "maturity": "experimental",
+      "primary_url": "https://www.microsoft.com/en-us/research/blog/introducing-care-x-towards-clinically-useful-radiology-vlms-with-auxiliary-supervision-reward-aligned-learning-and-tool-augmented-measurement/",
+      "source_count": 1
+    }
+  ],
+  "quick_mentions": [
+    {
+      "title": "Introducing Gemini 3.7 Flash: our most intelligent workhorse model",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-3-7-flash/",
+      "source": "rss",
+      "item_kind": "blog_post",
+      "one_liner": "Google이 8월 13일 Gemini 3.7 Flash를 열었어요. 100만 토큰당 입력 $0.75·출력 $3.75로 3주 전 3.6 Flash 대비 반값이고 컨텍스트는 1M을 유지해요."
+    },
+    {
+      "title": "Claude Code changelog — v2.1.230 to v2.1.232",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "source": "rss",
+      "item_kind": "blog_post",
+      "one_liner": "Anthropic이 8월 14일 Claude Code v2.1.230-232에서 서브에이전트 fork를 기본으로 켜고, 다른 세션을 @로 멘션해 SendMessage로 직접 부르는 흐름을 열었어요."
+    },
+    {
+      "title": "Compliance API coverage extends to Claude Cowork and Claude Code",
+      "url": "https://claude.com/blog/compliance-api-cowork-and-claude-code",
+      "source": "rss",
+      "item_kind": "blog_post",
+      "one_liner": "Anthropic이 8월 11일 Compliance API의 세션 감사 커버리지를 Cowork(데스크톱·웹·모바일)와 Claude Code(CLI·데스크톱)까지 넓혔어요."
+    },
+    {
+      "title": "MindTopo reveals VLMs' spatial reasoning abilities",
+      "url": "https://www.microsoft.com/en-us/research/blog/mindtopo-reveals-vlms-spatial-reasoning-abilities/",
+      "source": "rss",
+      "item_kind": "blog_post",
+      "one_liner": "Microsoft Research가 8월 12일 MindTopo를 열었어요. 미로·매듭·조립 등 10개 위상 추론·계획 태스크로 VLM의 계획 정확도가 사람보다 크게 낮음을 보여줬어요."
+    },
+    {
+      "title": "REDAgentBench: Executable Red Teaming and Faithful Measurement of LLM Agent Systems",
+      "url": "https://arxiv.org/abs/2608.10669",
+      "source": "arxiv",
+      "item_kind": "paper",
+      "one_liner": "자율 레드팀이 LLM 에이전트 시스템을 태스크 수준에서 공격해 성공률과 재현성을 함께 측정하도록 만든 실행 가능한 벤치마크 논문이에요."
+    },
+    {
+      "title": "esengine/DeepSeek-Reasonix",
+      "url": "https://github.com/esengine/DeepSeek-Reasonix",
+      "source": "github",
+      "item_kind": "repo",
+      "one_liner": "prefix-cache 안정성을 축으로 설계된 DeepSeek 네이티브 터미널 코딩 에이전트로, 항상 켜둔 채로 오래 굴리는 그림을 표방해요."
+    },
+    {
+      "title": "Yeachan-Heo/oh-my-claudecode",
+      "url": "https://github.com/Yeachan-Heo/oh-my-claudecode",
+      "source": "github",
+      "item_kind": "repo",
+      "one_liner": "팀 중심 다중 에이전트 오케스트레이션을 Claude Code에 얹은 오픈소스로, 서브에이전트를 병렬로 실행해 태스크를 나눠 굴리도록 설계됐어요."
+    },
+    {
+      "title": "DeusData/codebase-memory-mcp",
+      "url": "https://github.com/DeusData/codebase-memory-mcp",
+      "source": "github",
+      "item_kind": "repo",
+      "one_liner": "코드베이스를 지속형 지식 그래프로 인덱싱하는 MCP 서버로, 158개 언어를 지원하고 서브-밀리초 쿼리를 단일 정적 바이너리로 제공해요."
+    },
+    {
+      "title": "MemPalace/mempalace",
+      "url": "https://github.com/MemPalace/mempalace",
+      "source": "github",
+      "item_kind": "repo",
+      "one_liner": "\"가장 잘 벤치마크된 오픈소스 AI 메모리\"를 표방하는 자체 호스팅 파이썬 라이브러리로, ChromaDB 위에 얹혀 있어요."
+    },
+    {
+      "title": "Graphify-Labs/graphify",
+      "url": "https://github.com/Graphify-Labs/graphify",
+      "source": "github",
+      "item_kind": "repo",
+      "one_liner": "코드베이스·docs·SQL 스키마·PDF를 벡터스토어 없이 결정적 AST 파싱만으로 쿼리 가능한 지식 그래프로 만드는 /graphify 스킬 리포예요."
+    }
+  ],
+  "meta": {
+    "sources_considered": 52,
+    "sources_included": 13,
+    "failed_fetches": [
+      "arxiv API export.arxiv.org: EGRESS_BLOCKED at proxy (blocked outright, not 403); no in-window items recovered directly, REDAgentBench (2608.10669) and neighbouring 2608.xxxxx papers surfaced via WebSearch",
+      "www.anthropic.com: EGRESS_BLOCKED at proxy; Anthropic Compliance API (8/11), Fable 5 biology safeguards (8/7), and Astra-adjacent context all recovered via WebSearch",
+      "openai.com: EGRESS_BLOCKED at proxy; GPT-5.6 builder's guide (8/13), Astra Preparedness Framework update (8/7-11), Astra CoT monitoring recovered via WebSearch",
+      "deepmind.google + blog.google: EGRESS_BLOCKED at proxy; Gemini 3.7 Flash launch (8/13) recovered via WebSearch",
+      "huggingface.co blog feed: EGRESS_BLOCKED at proxy; no in-window items surfaced via WebSearch above the ambient noise",
+      "claude.com blog: EGRESS_BLOCKED at proxy; Compliance API post recovered via WebSearch summary",
+      "simonwillison.net atom: EGRESS_BLOCKED at proxy; no in-window items recovered",
+      "thenewstack.io RSS: EGRESS_BLOCKED at proxy; no in-window items recovered",
+      "importai.substack.com RSS: EGRESS_BLOCKED at proxy; no in-window items recovered",
+      "latent.space RSS: EGRESS_BLOCKED at proxy; no in-window items recovered",
+      "lilianweng.github.io + magazine.sebastianraschka.com: EGRESS_BLOCKED at proxy; no in-window items recovered",
+      "anthropic + meta community-scraper RSS on raw.githubusercontent.com: not attempted after the above pattern; Anthropic items recovered via WebSearch instead",
+      "microsoft/en-us/research blog: reachable via WebFetch — carried MindTopo (8/12), CARE-X (8/11), Orchard (8/3, outside window)",
+      "GitHub Trending (spoken_language_code=en, weekly): reachable, only activepieces and n8n were agent-adjacent in top 25 and both were covered in prior QMs; no fresh trending item pulled",
+      "gh CLI: not available in this session (`gh: command not found`); used MCP GitHub search_repositories with 4 targeted topic queries (topic:mcp, topic:llm-agent, topic:ai-agent, topic:agent-framework) plus 1 phrase query ('agent memory' OR 'mcp server' OR 'agent orchestration'), surfacing DeepSeek-Reasonix, oh-my-claudecode, codebase-memory-mcp, mempalace, holaOS, graphify as fresh non-dupes; combined 'topic:X OR topic:Y' query returned 422 (search API rejects OR across qualifiers), so ran each topic separately"
+    ],
+    "fetch_notes": "In-window (2026-08-09 through 2026-08-16) coverage came primarily via WebSearch after every frontier-lab domain (openai.com, anthropic.com, blog.google, huggingface.co, simonwillison, latent.space, thenewstack, importai, lilianweng, sebastianraschka) returned EGRESS_BLOCKED at the network proxy — this is a hard block, not a 403, so per-target WebFetch retries were skipped. Microsoft Research blog was the sole reachable frontier feed and carried DD3 (CARE-X) and QM #4 (MindTopo) natively. DD1 (GPT-5.6 API primitives) came from the OpenAI builder's guide + Multi-agent developer docs URL, both confirmed via multiple WebSearch summaries citing the exact endpoints. DD2 pairs OpenAI Astra (8/7 internal halt, 8/9 disclosure, 8/11 CoT monitoring announcement) with Anthropic Fable 5 biology loosening (8/7); The Register's 8/8 piece explicitly framed them as opposing moves in the same week. Fable 5 (8/7) sits 2 days outside the strict 7-day window but is retained inside DD2 because it clusters temporally and thematically with Astra's disclosure (8/9), and because there was no 2026-08-09 issue to catch Aug 3-8 items. Demoted for duplication vs last 21 days: Gemini 3.7 Flash (8/13) held at QM level rather than DD to avoid duplication vs 07-26 DD2 (Gemini 3.6 Flash trio) — 3.7 is a genuinely new release with half-price API and 3 weeks of gap, but its shape (workhorse Flash bump) too closely mirrors the 07-26 story to warrant a second consecutive DD; the pricing/perf angle is one-line-worthy but not deep-dive-worthy on its own. Anthropic Compliance API extension (8/11) held at QM level rather than DD to keep the letter's Anthropic surface area balanced given DD2 already carries Anthropic (Fable 5) as one of its two poles. Orchard (Microsoft Research, 8/3) not included because it fell outside the 7-day window and no 8/9 issue existed to catch it; ArXiv REDAgentBench (2608.10669) selected as the sole paper QM because it directly targets agent-system evaluation. Repo QMs 6-10 all created in 2026 (fresh), all pushed inside the last 24h at fetch time, all agent-relevant (coding agent / multi-agent orchestration on Claude Code / MCP-backed memory / agent memory / knowledge-graph skill), none present in 07-26 or 08-02 QMs. hermes-agent (NousResearch, 231k stars) considered but skipped — it's been out for 13 months and reads as reference-value rather than this-week's fresh discovery."
+  },
+  "content_sha256": "fe97ef4ca93f03ffc2276b6c7d2de8b914c80c164e2c34f2d621ce39ac5304a5"
+}
